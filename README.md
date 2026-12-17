@@ -26,14 +26,16 @@ Everything printed is a `Printable`. The package ships several concrete types:
 
 **Formatting:**
 
-`Format` is a marker interface. Three implementations are available:
+`Format` is a marker interface with these implementations:
 
 | Class / Enum | Description                                                           |
 |--------------|-----------------------------------------------------------------------|
 | `SafeColor`  | Named foreground colours defined as hex strings; the preferred choice |
-| `HexColor`   | Arbitrary `#rrggbb` foreground colour                                 |
+| `HexColor`   | `#rrggbb` foreground colour; must be one of the 256 terminal colours  |
 | `BgColor`    | Named background colours                                              |
-| `Style`      | `Bold`, `Dim`, `Underlined`                                           |
+| `HexBgColor` | `#rrggbb` background colour                                           |
+| `Decoration` | `Bold`, `Dim`, `Underlined`                                           |
+| `Style`      | Reusable combination of the above, with an optional width and padding |
 
 
 A built-in `console:command-list` command lists all registered commands with their aliases and descriptions, with an optional filter argument.
@@ -100,13 +102,13 @@ readonly class GenerateReport extends BaseConsoleCommand
 
     public function description(): string
     {
-        return 'Generates a report for the given period'
+        return 'Generates a report for the given period';
     }
 
     public function options(): array
     {
         return [
-            // --format=pdf  or  -f pdf  (value required)
+            // --format=pdf  or  -f=pdf  (value required)
             Option::valueRequired('format', 'f'),
             // --verbose  or  -v  (no value, acts as a flag)
             Option::noValue('verbose', 'v'),
@@ -189,7 +191,7 @@ public function aliases(): array
 
 ```php
 use Medas\Console\{Printer, Table, Text, Tree};
-use Medas\Console\Formats\{SafeColor, Style};
+use Medas\Console\Formats\{Decoration, HexColor, SafeColor};
 use Medas\Core\Attributes\Service;
 
 #[Service]
@@ -207,7 +209,7 @@ readonly class MyCommand extends BaseConsoleCommand
 
         // Colored and styled text
         $this->printer->printLine(
-            Text::create('Warning: ', SafeColor::Orange, Style::Bold),
+            Text::create('Warning: ', SafeColor::Orange, Decoration::Bold),
             Text::create('something looks off', SafeColor::LightGray),
         );
 
@@ -220,8 +222,8 @@ readonly class MyCommand extends BaseConsoleCommand
             ],
         ));
 
-        // Arbitrary hex color
-        $this->printer->printLine(Text::create('Custom colour', HexColor::create('#ff6600')));
+        // Hex color, which must be one of the 256 that terminals support
+        $this->printer->printLine(Text::create('Custom colour', HexColor::create('#ff5f00')));
     }
 }
 ```
@@ -269,7 +271,7 @@ php bin/medas report 2026-05
 php bin/medas reports:generate 2026-05 --format=csv
 
 # Short form with value
-php bin/medas reports:generate 2026-05 -f csv
+php bin/medas reports:generate 2026-05 -f=csv
 
 # Flag (no value)
 php bin/medas reports:generate 2026-05 --verbose

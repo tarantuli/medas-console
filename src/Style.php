@@ -126,9 +126,7 @@ readonly class Style implements Formats\Format
     {
         if ($this->width !== null) {
             if ($this->truncate && mb_strwidth($text) > $this->width) {
-                $suffixWidth = mb_strwidth($this->truncationSuffix);
-                $keep = max(0, $this->width - $suffixWidth);
-                $text = mb_substr($text, 0, $keep) . $this->truncationSuffix;
+                $text = mb_strimwidth($text, 0, $this->width, $this->truncationSuffix);
             }
 
             $padLength = $this->width - mb_strwidth($text);
