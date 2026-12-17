@@ -275,3 +275,11 @@ php bin/medas reports:generate 2026-05 -f csv
 php bin/medas reports:generate 2026-05 --verbose
 php bin/medas reports:generate 2026-05 -v
 ```
+
+## License
+
+Copyright (c) Patrick Morpey
+
+This package is licensed under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/); see the `LICENSE` file.
+In short: you may use it in any project, commercial or otherwise. If you distribute modified versions of these files,
+those files must stay under the MPL 2.0 with their copyright notices intact.
