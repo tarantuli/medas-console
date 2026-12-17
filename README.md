@@ -132,6 +132,19 @@ readonly class GenerateReport extends BaseConsoleCommand
 
 Invoking: `php bin/medas reports:generate 2026-05 --format=csv --verbose`
 
+**Refusing to do what was asked:**
+
+```php
+use Medas\Console\Commands\CommandFailed;
+
+if ($report === null) {
+    throw new CommandFailed('Report not found');
+}
+```
+
+The message is printed in red, without a stack trace, and the process ends with exit code `1`. Printing an error and
+returning would end with `0`, which a script takes for a success.
+
 **Declaring positional arguments with `Argument`:**
 
 ```php
