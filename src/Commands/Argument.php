@@ -15,17 +15,18 @@ namespace Medas\Console\Commands;
 use Medas\Core\Interfaces\Validator;
 
 /**
- * Declares a single positional argument accepted by a ConsoleCommand.
+ * A positional argument of a `ConsoleCommand`: a value that's recognised by its place on the command line, unlike an
+ * `Option`. The command gets the value by name, from `CommandInput::getArgument()`.
  *
- * The order in which Argument instances are returned from
- * ConsoleCommand::arguments() is significant:
- * - Required arguments should be listed before optional ones.
- * - At most one argument may be variadic, and it must be the last one in the list.
+ * @assumes Required arguments are listed before optional ones, and a variadic argument is the last one, in what
+ *          `ConsoleCommand::arguments()` returns.
+ * @see ConsoleCommand
+ * @see Option
  */
 class Argument
 {
     /**
-     * A required, non-variadic argument.
+     * An argument that must be given. The command isn't run without it, so `$default` is never used.
      */
     public static function required(
         string         $name,
@@ -38,7 +39,7 @@ class Argument
     }
 
     /**
-     * An optional, non-variadic argument.
+     * An argument that may be left out. The command then gets `$default`.
      */
     public static function optional(
         string         $name,
@@ -51,8 +52,8 @@ class Argument
     }
 
     /**
-     * A variadic argument, gathering all remaining values. Must be the last
-     * argument returned from ConsoleCommand::arguments(). Optional by default.
+     * An argument that gathers all remaining values in an array. It must be the last one. When no values are given, the
+     * command gets `$default` as it is, so `null` and not an empty array.
      */
     public static function variadic(
         string         $name,
@@ -67,34 +68,33 @@ class Argument
 
     public function __construct(
         /**
-         * The name this argument is addressed by via CommandInput::getArgument().
+         * The name that `CommandInput::getArgument()` takes. It's also shown in the help of the command.
          */
         public string         $name,
 
         /**
-         * Whether this argument must be supplied. If false and the argument is
-         * not supplied, CommandInput::getArgument() returns the default.
+         * Whether the command needs a value for this argument. Without one, it gets the default.
          */
         public bool           $required = true,
 
         /**
-         * Whether this argument gathers all remaining positional values instead
-         * of a single value. Only the last argument in the list may be variadic.
+         * Whether this argument gathers all remaining values in an array, instead of taking one value. Only the last
+         * argument of a command can do that.
          */
         public bool           $isVariadic = false,
 
         /**
-         * An optional validator applied to the supplied value(s).
+         * Checks each given value, which is always a string. The default isn't checked.
          */
         public Validator|null $validator = null,
 
         /**
-         * A short, human-readable description shown in command help output.
+         * A short description for the help of the command.
          */
         public string|null    $description = null,
 
         /**
-         * The value to fall back to when this argument is not supplied.
+         * What the command gets when no value is given for an optional argument.
          */
         public mixed          $default = null,
     )

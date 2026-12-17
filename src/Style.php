@@ -13,26 +13,27 @@ declare(strict_types=1);
 namespace Medas\Console;
 
 /**
- * A named, reusable bundle of the properties that are otherwise repeated by hand at every call
- * site: color/decoration (the existing {@see Format} axes) plus layout — width, alignment,
- * truncation, padding — which nothing in this package could previously express at all.
+ * A reusable combination of formats with an optional layout: a width, alignment, truncation and padding. Use it in a
+ * `Text` like any other format, or in a `ColumnDef` for the cells of a table.
  *
- * `Style` itself implements {@see Format}, so it drops straight into the existing
- * `Text::create(string $text, Format ...$format)` signature alongside atomic formats:
+ * A table only uses the colour and decoration of a style, because the column has its own layout.
  *
- *   Text::create('Done', AppStyle::Success->style())
- *   Text::create('Done', SafeColor::LightGreen, Decoration::Bold)   // still works, unchanged
- *
- * Only the *rendering* side needs to know what a `Style` is (it must expand it into atomic
- * formats for color, and apply its layout to the string before that) — this class itself stays
- * free of any ANSI/terminal knowledge, consistent with the rest of this package.
- *
- * Inside a {@see Table} column ({@see ColumnDef}), only the color/decoration half of a `Style`
- * is consulted — width, alignment and truncation are owned by the column itself, since those are
- * inherently a column-wide property, not a per-cell one. See {@see ColumnDef} for that split.
+ * @assumes The background is a `BgColor` or `HexBgColor`. Any other colour is accepted, but colours the text instead.
+ * @example
+ * ```php
+ * Text::create('Done', Style::create(SafeColor::LightGreen, bold: true, width: 20));
+ * ```
+ * @see ColumnDef
+ * @see NamedStyle
  */
 readonly class Style implements Formats\Format
 {
+    /**
+     * @param int|null $width            In terminal columns, without the padding. `null` keeps the width of the text.
+     * @param Align    $align            Where the text goes when it's narrower than `$width`
+     * @param bool     $truncate         Whether a text that's wider than `$width` is cut off
+     * @param string   $truncationSuffix Put at the end of a text that's cut off. It counts towards the width.
+     */
     public static function create(
         Formats\Format|null $foreground = null,
         Formats\Format|null $background = null,
@@ -79,10 +80,8 @@ readonly class Style implements Formats\Format
     }
 
     /**
-     * The atomic {@see Format} values (foreground, background, decorations) this style expands
-     * to. This is the only part of a `Style` a renderer needs in order to produce ANSI codes —
-     * everything else (`width`, `align`, `truncate`, padding) is layout, handled separately by
-     * {@see self::applyLayout()}.
+     * Returns the separate formats this style stands for: its colours and decorations. This is for the printer, which
+     * prints those as if they had been given one by one.
      *
      * @return Formats\Format[]
      */
@@ -113,14 +112,18 @@ readonly class Style implements Formats\Format
         return $formats;
     }
 
+    /**
+     * Whether this style does anything to the text itself. Alignment and truncation only do with a width.
+     */
     public function hasLayout(): bool
     {
         return $this->width !== null || $this->paddingLeft > 0 || $this->paddingRight > 0;
     }
 
     /**
-     * Applies this style's width, truncation, alignment and padding to a raw string. Pure text
-     * transformation — no ANSI codes are involved, so this is safe to call before color-formatting.
+     * Returns the text with the width, alignment, truncation and padding of this style.
+     *
+     * @assumes The text has no colour codes in it yet, since those would count towards its width.
      */
     public function applyLayout(string $text): string
     {

@@ -12,6 +12,9 @@ declare(strict_types=1);
 
 namespace Medas\Console\Formats;
 
+/**
+ * What a text can have besides a colour. A terminal that doesn't support one of these ignores it.
+ */
 enum Decoration implements Format
 {
     case Bold;

@@ -13,11 +13,26 @@ declare(strict_types=1);
 namespace Medas\Console;
 
 /**
- * A tree that consists of nodes with labels and children
+ * Anything with a hierarchy, printed as an indented tree. The nodes can be of any type, since two closures say what the
+ * label and the children of a node are.
+ *
+ * @assumes The children of a node are a list, with keys that count up from `0`. With other keys, the lines of the tree
+ *          are drawn wrongly.
+ * @assumes No node is below itself, or printing never ends.
+ * @performance `$children` is called twice for every node, so it shouldn't do the work again each time.
+ * @example
+ * ```php
+ * new Tree(
+ *     rootNode: $category,
+ *     label: fn(Category $category) => Text::create($category->name, SafeColor::LightYellow),
+ *     children: fn(Category $category) => $category->children,
+ * );
+ * ```
  */
 class Tree implements Printable
 {
     public function __construct(
+        /** The node at the top, which is printed too. */
         public mixed    $rootNode,
 
         /** @param Closure(mixed): Printable|string $label */

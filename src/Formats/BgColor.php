@@ -12,8 +12,15 @@ declare(strict_types=1);
 
 namespace Medas\Console\Formats;
 
+/**
+ * The basic background colours of a terminal. The colour scheme of the terminal decides what they look like exactly.
+ *
+ * @see HexBgColor
+ * @see SafeColor
+ */
 enum BgColor implements Format
 {
+    /** The normal background of the terminal. */
     case Default;
     case Black;
     case Red;

@@ -12,8 +12,17 @@ declare(strict_types=1);
 
 namespace Medas\Console;
 
+/**
+ * Gives access to every console command of the application and its packages.
+ *
+ * @see Commands\ConsoleCommand
+ */
 interface CommandRepository
 {
-    /** @return Commands\ConsoleCommand[] */
+    /**
+     * Returns every command, in the order in which they should be listed.
+     *
+     * @return Commands\ConsoleCommand[]
+     */
     public function getAllCommands(): array;
 }

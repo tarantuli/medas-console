@@ -25,12 +25,21 @@ use Medas\Console\{
 };
 use Medas\Core\Attributes\Service;
 
+/**
+ * Console command `console:command-list`: prints every command with its aliases and description. With an argument, only
+ * those that have that text in one of the three, in upper or lower case.
+ */
 #[Service]
 readonly class CommandList extends BaseConsoleCommand
 {
     public function __construct(
+        /** Has the commands to list. */
         private CommandRepository $commandRepository,
+
+        /** The `console` group this command is listed under. */
         private Group             $group,
+
+        /** Prints the list. */
         private Printer           $printer,
     )
     {

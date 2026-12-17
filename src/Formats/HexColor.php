@@ -14,13 +14,26 @@ namespace Medas\Console\Formats;
 
 use Medas\Console\Exceptions\InvalidHexColor;
 
+/**
+ * A text colour given as a hexadecimal code, such as `#ff8700`.
+ *
+ * @assumes The colour is one of the 256 that terminals support. This class only checks how the code is written, so any
+ *          other colour fails when it's printed.
+ * @see SafeColor
+ */
 class HexColor implements Format
 {
+    /**
+     * @throws InvalidHexColor When `$color` isn't a `#` with six hexadecimal digits.
+     */
     public static function create(string $color): static
     {
         return new static($color);
     }
 
+    /**
+     * @throws InvalidHexColor When `$color` isn't a `#` with six hexadecimal digits.
+     */
     public function __construct(
         private string $color,
     )
@@ -32,6 +45,9 @@ class HexColor implements Format
         }
     }
 
+    /**
+     * Returns the code in lower case, with the `#`.
+     */
     public function color(): string
     {
         return $this->color;

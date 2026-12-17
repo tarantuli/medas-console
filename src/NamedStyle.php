@@ -13,12 +13,31 @@ declare(strict_types=1);
 namespace Medas\Console;
 
 /**
- * Implemented by application-defined enums that expose a fixed palette of named, reusable styles
- * — e.g. `enum AppStyle implements NamedStyle { case Success; case Error; ... }` with a `style()`
- * method matching each case to a {@see Style}. Mirrors how {@see Formats\SafeColor} is a fixed,
- * enum-declared palette of colors, one level up: a fixed, enum-declared palette of whole styles.
+ * For an enum in an application that names its styles, so the same kind of text looks the same everywhere. It does for
+ * whole styles what `SafeColor` does for colours.
+ *
+ * @example
+ * ```php
+ * enum AppStyle implements NamedStyle
+ * {
+ *     case Success;
+ *     case Error;
+ *
+ *     public function style(): Style
+ *     {
+ *         return match ($this) {
+ *             self::Success => Style::create(SafeColor::Green),
+ *             self::Error => Style::create(SafeColor::Red, bold: true),
+ *         };
+ *     }
+ * }
+ *
+ * Text::create('Done', AppStyle::Success->style());
+ * ```
+ * @see Style
  */
 interface NamedStyle
 {
+    /** Returns the style that goes with this name. */
     public function style(): Style;
 }

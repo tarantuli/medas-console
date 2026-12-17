@@ -12,9 +12,18 @@ declare(strict_types=1);
 
 namespace Medas\Console;
 
+/**
+ * A text with the formats it's printed in. This is what most output consists of.
+ *
+ * @see Formats\Format
+ * @see Style
+ */
 class Text implements Printable
 {
-    /** @param Formats\Format|Formats\Format[] $format */
+    /**
+     * @param Formats\Format|null ...$format Combined when there's more than one, such as a colour and a decoration.
+     *                                       `null` is ignored.
+     */
     public static function create(string|\Stringable $text, ...$format): self
     {
         return new self($text, ...$format);
@@ -25,7 +34,10 @@ class Text implements Printable
     /** @var Formats\Format[] */
     public array $format;
 
-    /** @param Formats\Format[] $format */
+    /**
+     * @param Formats\Format|null ...$format Combined when there's more than one, such as a colour and a decoration.
+     *                                       `null` is ignored.
+     */
     public function __construct(
         string|\Stringable  $text,
         Formats\Format|null ...$format,

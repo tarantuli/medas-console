@@ -14,6 +14,9 @@ namespace Medas\Console\Exceptions;
 
 use Medas\Core\Exceptions\BaseException;
 
+/**
+ * Thrown when a command asks its input for an argument that it doesn't declare, which is most likely a typo.
+ */
 class UndeclaredArgumentRequested extends BaseException
 {
     /** @param string[] $declaredArguments */

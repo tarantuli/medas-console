@@ -12,13 +12,28 @@ declare(strict_types=1);
 
 namespace Medas\Console;
 
+/**
+ * A table with a header and rows.
+ *
+ * Cells can be any value. A `Text` is printed with its own formats, `null` as the null glyph of the printer, and
+ * anything else as readable text. The keys of a row are ignored: its values belong to the columns in order.
+ *
+ * @assumes Every row has as many values as there are headers. This is only checked when the table is printed.
+ * @example
+ * ```php
+ * Table::create(['Name', 'Status'], [
+ *     ['report-2026-05', Text::create('OK', SafeColor::Green)],
+ *     ['report-2026-04', Text::create('Missing', SafeColor::Red)],
+ * ]);
+ * ```
+ * @see ColumnDef
+ */
 class Table implements Printable
 {
     /**
-     * @param  (string|Printable|ColumnDef)[]  $headers  A plain string behaves as before
-     *         (auto-sized, uncolored); a {@see ColumnDef} declares width/alignment/truncation/
-     *         color for that column once, instead of per row.
-     * @param  Printable[][]                    $data
+     * @param list<string|Text|ColumnDef> $headers A `ColumnDef` sets the layout and colour of its column. Of a `Text`,
+     *                                             only the text is used.
+     * @param mixed[][]                   $data    The rows
      */
     public static function create(array $headers, array $data = []): self
     {
@@ -26,8 +41,9 @@ class Table implements Printable
     }
 
     /**
-     * @param  (string|Printable|ColumnDef)[]  $headers
-     * @param  Printable[][]                    $data
+     * @param list<string|Text|ColumnDef> $headers A `ColumnDef` sets the layout and colour of its column. Of a `Text`,
+     *                                             only the text is used.
+     * @param mixed[][]                   $data    The rows
      */
     public function __construct(
         public array $headers,

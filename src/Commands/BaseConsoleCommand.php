@@ -12,6 +12,10 @@ declare(strict_types=1);
 
 namespace Medas\Console\Commands;
 
+/**
+ * The base of most console commands: one without aliases, options or arguments, until a subclass overrides those
+ * methods.
+ */
 readonly abstract class BaseConsoleCommand implements ConsoleCommand
 {
     public function fullCommand(): string

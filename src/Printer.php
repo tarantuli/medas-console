@@ -12,17 +12,28 @@ declare(strict_types=1);
 
 namespace Medas\Console;
 
+/**
+ * Prints to the console. Commands use this instead of `echo`, so they only have to say what to print and not how.
+ *
+ * This package has no implementation of it. The default one is in `medas-console-printer`.
+ *
+ * @see Printable
+ */
 interface Printer
 {
-    /** Prints the given blocks inline */
+    /** Prints the blocks right after each other, without a line break at the end. */
     public function print(Printable ...$blocks): self;
 
-    /** Prints the given blocks inline and ends with a newline */
+    /** Prints the blocks right after each other, and then a line break. Without blocks, it prints an empty line. */
     public function printLine(Printable ...$blocks): self;
 
-    /** Prints the given text as an inline block */
+    /**
+     * Prints a text, without a line break at the end.
+     *
+     * @param Formats\Format|null $format
+     */
     public function printText(string|\Stringable $text, mixed $format = null): self;
 
-    /** Prints a newline */
+    /** Prints a line break. */
     public function printEol(): self;
 }

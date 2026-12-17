@@ -12,6 +12,9 @@ declare(strict_types=1);
 
 namespace Medas\Console\Commands;
 
+/**
+ * The base of most command groups. It builds the path of the group from its own name and those of its parents.
+ */
 readonly abstract class BaseConsoleCommandGroup implements ConsoleCommandGroup
 {
     public function path(): string

@@ -12,6 +12,12 @@ declare(strict_types=1);
 
 namespace Medas\Console;
 
+/**
+ * Several printables that are passed around and printed as one. They're printed right after each other, without spaces
+ * or line breaks in between.
+ *
+ * A `null` among them is printed as the null glyph of the printer.
+ */
 class Blocks implements Printable
 {
     /** @var Printable|null[] */

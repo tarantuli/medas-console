@@ -13,18 +13,23 @@ declare(strict_types=1);
 namespace Medas\Console\Commands;
 
 /**
- * Declares a single named option accepted by a ConsoleCommand, e.g. `--format=csv` or `-f csv`.
+ * A named option of a `ConsoleCommand`, such as `--format=csv` or `-f=csv`. It can be given anywhere after the command.
  *
- * An option is always addressed by CommandInput::getOption()/hasOption() using its `longCode`.
- * Use one of the three named constructors to declare its value mode:
- * - noValue()       a flag, e.g. `--verbose` or `-v`
- * - valueAllowed()  an optionally valued option, e.g. `--format` or `--format=csv`
- * - valueRequired() a mandatory-valued option, e.g. `--format=csv`
+ * The three named constructors say whether it takes a value:
+ *
+ * - `noValue()`: never, like `--verbose`
+ * - `valueAllowed()`: it may, like `--format` or `--format=csv`
+ * - `valueRequired()`: always, like `--format=csv`
+ *
+ * The value always follows an equals sign. In `--format csv`, the `csv` is an argument and not the value of the option.
+ *
+ * @see Argument
+ * @see ConsoleCommand
  */
 class Option
 {
     /**
-     * An option that may optionally take a value, e.g. `--format` or `--format=csv`.
+     * An option that may have a value, such as `--format` or `--format=csv`.
      */
     public static function valueAllowed(
         string      $longCode,
@@ -36,7 +41,7 @@ class Option
     }
 
     /**
-     * An option that must be given a value, e.g. `--format=csv`.
+     * An option that can't be given without a value, such as `--format=csv`. The option itself can be left out.
      */
     public static function valueRequired(
         string      $longCode,
@@ -48,8 +53,7 @@ class Option
     }
 
     /**
-     * A flag option that never takes a value, e.g. `--verbose` or `-v`.
-     * CommandInput::hasOption() returns true and CommandInput::getOption() returns true when passed.
+     * A flag, such as `--verbose` or `-v`. When it's given, its value is `true`.
      */
     public static function noValue(
         string      $longCode,
@@ -62,27 +66,27 @@ class Option
 
     public function __construct(
         /**
-         * The name this option is addressed by, e.g. `--format`, and via CommandInput::getOption('format').
+         * The full name, without the dashes: `'format'` for `--format`. `CommandInput` knows the option by this name.
          */
         public string      $longCode,
 
         /**
-         * An optional single-character shorthand, e.g. `-f` for `--format`.
+         * One character to use instead of the long code, without the dash: `'f'` for `-f`.
          */
         public string|null $shortCode = null,
 
         /**
-         * Whether this option may take a value.
+         * Whether this option may have a value.
          */
         public bool        $valueAllowed = false,
 
         /**
-         * Whether this option must be given a value when passed.
+         * Whether this option can't be given without a value. This needs `$valueAllowed` too.
          */
         public bool        $valueRequired = false,
 
         /**
-         * A short, human-readable description shown in command help output.
+         * A short description for the help of the command.
          */
         public string|null $description = null,
     )

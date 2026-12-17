@@ -12,6 +12,13 @@ declare(strict_types=1);
 
 namespace Medas\Console\Formats;
 
+/**
+ * Named text colours that every terminal with 256 colours can print. Prefer these over a `HexColor`.
+ *
+ * @notFor Backgrounds; use `BgColor` or `HexBgColor` for those.
+ * @see BgColor
+ * @see HexColor
+ */
 enum SafeColor: string implements Format
 {
     case Red = '#d70000';

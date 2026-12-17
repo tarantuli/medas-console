@@ -13,32 +13,37 @@ declare(strict_types=1);
 namespace Medas\Console;
 
 /**
- * A declarative column for {@see Table}, in place of a plain string header. Lets a column's
- * width, alignment, truncation and color be declared once, instead of every row re-deriving the
- * same padding and color for that field by hand.
+ * A column of a `Table` with its width, alignment, truncation and colour declared once, instead of in every row.
  *
- * `Table::create()` accepts a mix of plain strings and `ColumnDef`s in its `$headers` array —
- * a plain string behaves exactly as it does today (auto-sized to content, numeric values
- * right-aligned automatically, never truncated). Only columns declared with a `ColumnDef` get
- * fixed width / explicit alignment / truncation:
+ * It takes the place of a plain string header. A `Table` can mix both: a column with a plain header is as wide as its
+ * content, has its numbers aligned to the right and is never truncated.
  *
- *   Table::create(
- *       headers: [
- *           ColumnDef::create('Artist', width: 30, style: SafeColor::LightYellow),
- *           ColumnDef::create('Title', width: 50, style: SafeColor::LightGreen),
- *           'Status', // still a plain header — auto-sized, uncolored
- *       ],
- *       data: $rows,
- *   );
+ * The style only supplies the colour and decoration of the cells. The width, alignment, truncation and padding of a
+ * `Style` are ignored here, because the first three belong to the column as a whole. It isn't used for cells that are
+ * `null` or a `Text`: a `Text` keeps its own formats.
  *
- * `$style` supplies color/decoration only — a full {@see Style} may be passed, but its own
- * `width`/`align`/`truncate` are ignored in this context, since those are owned by the column
- * (they must be uniform across every row; color does not need to be). `$style` may also be a
- * closure — `fn(mixed $value, array $row): Style|null` — for color that depends on the cell's
- * data rather than being fixed per column.
+ * @example
+ * ```php
+ * Table::create(
+ *     headers: [
+ *         ColumnDef::create('Artist', width: 30, style: SafeColor::LightYellow),
+ *         ColumnDef::create('Title', width: 50, style: fn(mixed $value, array $row) => $this->titleStyle($row)),
+ *         'Status',
+ *     ],
+ *     data: $rows,
+ * );
+ * ```
+ * @see Table
  */
 readonly class ColumnDef
 {
+    /**
+     * @param int|null            $width    In terminal columns. `null` makes the column as wide as its content.
+     * @param bool                $truncate Whether text that's too wide is cut off, with a `…`. Otherwise it runs past
+     *                                      the column. Only matters with a fixed width.
+     * @param Style|\Closure|null $style    One style for every cell, or a closure that decides per cell. It gets the
+     *                                      value and the whole row, which has its values by position and not by key.
+     */
     public static function create(
         string              $header,
         int|null            $width = null,
@@ -60,7 +65,11 @@ readonly class ColumnDef
     {
     }
 
-    /** Resolves this column's color/decoration style for one cell, given its value and full row. */
+    /**
+     * Returns the style for the colour and decoration of one cell.
+     *
+     * @param array $row All values of the row the cell is in, by position
+     */
     public function resolveStyle(mixed $value, array $row): Style|null
     {
         if ($this->style instanceof \Closure) {

@@ -12,6 +12,9 @@ declare(strict_types=1);
 
 namespace Medas\Console;
 
+/**
+ * The side of the available width that a text is put on, in a table column or a `Style` with a width.
+ */
 enum Align
 {
     case Left;

@@ -12,6 +12,11 @@ declare(strict_types=1);
 
 namespace Medas\Console\Formats;
 
+/**
+ * A background colour given as a hexadecimal code, with the same limits as `HexColor`.
+ *
+ * @see HexColor
+ */
 class HexBgColor extends HexColor
 {
 }
